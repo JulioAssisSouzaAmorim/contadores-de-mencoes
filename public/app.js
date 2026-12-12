@@ -232,7 +232,7 @@ function openCreate() {
   }
   showError($('createError'));
   $('fKey').value = localStorage.getItem(GEMINI_KEY) || '';
-  if (!$('fCreator').value) $('fCreator').value = localStorage.getItem(CREATOR_KEY) || '';
+  if (!$('fCreator').textContent) $('fCreator').textContent = localStorage.getItem(CREATOR_KEY) || '';
   openDialog($('createDialog'));
   $('fTitle').focus();
 }
@@ -240,10 +240,30 @@ $('newBtn').addEventListener('click', openCreate);
 document.querySelectorAll('[data-open-create]').forEach((b) => b.addEventListener('click', openCreate));
 $('fTitle').addEventListener('input', () => { $('titleCount').textContent = $('fTitle').value.length; });
 
+// Campo "Quem está criando": caixa editável (sem autofill), uma linha, até 40 caracteres.
+const creatorBox = $('fCreator');
+creatorBox.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); createForm.requestSubmit(); }
+});
+creatorBox.addEventListener('input', () => {
+  const clean = creatorBox.textContent.replace(/[\r\n]+/g, ' ');
+  if (clean.length > 40 || clean !== creatorBox.textContent) {
+    creatorBox.textContent = clean.slice(0, 40);
+    const sel = getSelection();
+    sel.selectAllChildren(creatorBox);
+    sel.collapseToEnd();
+  }
+});
+creatorBox.addEventListener('paste', (e) => {
+  e.preventDefault();
+  const text = (e.clipboardData?.getData('text/plain') || '').replace(/\s+/g, ' ');
+  document.execCommand('insertText', false, text);
+});
+
 createForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const title = $('fTitle').value.trim();
-  const creator = $('fCreator').value.trim();
+  const creator = $('fCreator').textContent.replace(/\s+/g, ' ').trim();
   const password = $('fPassword').value;
   const geminiKey = $('fKey').value.trim();
   const err = $('createError');

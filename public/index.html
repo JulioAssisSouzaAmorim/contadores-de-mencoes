@@ -66,13 +66,14 @@
     <h2 id="createTitle">Novo contador</h2>
     <label class="field">
       <span>O que ele conta?</span>
-      <textarea name="title" id="fTitle" maxlength="200" rows="3" required placeholder="Ex.: Quantas vezes o Pedro falou de criptomoeda no almoço"></textarea>
+      <textarea name="title" id="fTitle" autocomplete="off" maxlength="200" rows="3" required placeholder="Ex.: Quantas vezes o Pedro falou de criptomoeda no almoço"></textarea>
       <small class="hint"><span id="titleCount">0</span>/200</small>
     </label>
-    <label class="field">
-      <span>Quem está criando</span>
-      <input name="creator" id="fCreator" maxlength="40" required autocomplete="nickname" placeholder="Seu nome ou apelido">
-    </label>
+    <div class="field">
+      <span id="creatorLabel">Quem está criando</span>
+      <!-- Não é <input> de propósito: o preenchimento automático do Brave travava o navegador neste campo. -->
+      <div class="fake-input" id="fCreator" contenteditable="plaintext-only" role="textbox" aria-labelledby="creatorLabel" aria-required="true" spellcheck="false" data-placeholder="Seu nome ou apelido"></div>
+    </div>
     <label class="field">
       <span>Senha do contador</span>
       <input name="password" id="fPassword" type="password" minlength="4" maxlength="128" required autocomplete="new-password" placeholder="Quem tiver a senha pode contar">
