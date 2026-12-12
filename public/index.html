@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contadores de Menções</title>
+<meta name="description" content="Contadores públicos de menções. Qualquer um vê; só quem tem a senha conta.">
+<meta name="theme-color" content="#5bb8ec">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="scenery" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="aurora"></div>
+  <div class="bubbles" id="bubbles"></div>
+  <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ec7a"/><stop offset="1" stop-color="#4caf37"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdc52"/><stop offset="1" stop-color="#2e9a2c"/></linearGradient>
+      <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <path d="M0 170 C 240 90 420 110 640 160 S 1080 240 1440 130 V320 H0Z" fill="url(#h1)"/>
+    <path d="M0 170 C 240 90 420 110 640 160 S 1080 240 1440 130 V320 H0Z" fill="url(#shine)"/>
+    <path d="M0 250 C 300 180 560 200 820 240 S 1260 270 1440 220 V320 H0Z" fill="url(#h2)"/>
+    <path d="M0 250 C 300 180 560 200 820 240 S 1260 270 1440 220 V320 H0Z" fill="url(#shine)"/>
+  </svg>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="orb" aria-hidden="true"><span>@</span></div>
+    <div>
+      <h1>Contadores de Menções</h1>
+      <p class="tagline">Qualquer um vê. Só quem tem a senha conta.</p>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="slots glass-pill" id="slots" title="Contadores em uso">0/16</span>
+    <button class="btn btn-aqua" id="newBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Novo contador
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="empty glass" id="empty" hidden>
+    <div class="empty-orb" aria-hidden="true"></div>
+    <h2>Nenhum contador por aqui ainda</h2>
+    <p>Crie o primeiro e comece a contar as menções.</p>
+    <button class="btn btn-aqua" type="button" data-open-create>Criar contador</button>
+  </div>
+  <p class="status" id="status" hidden></p>
+</main>
+
+<footer class="foot">
+  <span>Atualiza sozinho a cada poucos segundos</span>
+</footer>
+
+<!-- Criar contador -->
+<dialog class="glass dialog" id="createDialog" aria-labelledby="createTitle">
+  <form id="createForm" novalidate>
+    <h2 id="createTitle">Novo contador</h2>
+    <label class="field">
+      <span>O que ele conta?</span>
+      <textarea name="title" id="fTitle" maxlength="200" rows="3" required placeholder="Ex.: Quantas vezes o Pedro falou de criptomoeda no almoço"></textarea>
+      <small class="hint"><span id="titleCount">0</span>/200</small>
+    </label>
+    <label class="field">
+      <span>Quem está criando</span>
+      <input name="creator" id="fCreator" maxlength="40" required autocomplete="nickname" placeholder="Seu nome ou apelido">
+    </label>
+    <label class="field">
+      <span>Senha do contador</span>
+      <input name="password" id="fPassword" type="password" minlength="4" maxlength="128" required autocomplete="new-password" placeholder="Quem tiver a senha pode contar">
+    </label>
+    <label class="field">
+      <span>Chave de API do Gemini</span>
+      <input name="geminiKey" id="fKey" type="password" required autocomplete="off" spellcheck="false" placeholder="AIza…">
+      <small class="hint">Fica salva só neste navegador. O Gemini usa a chave para conferir se o título não é escabroso; ela não é guardada no servidor.</small>
+    </label>
+    <details class="tutorial">
+      <summary>Não tem chave? Veja como pegar uma de graça (2 minutos)</summary>
+      <ol>
+        <li>Abra o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> e entre com qualquer conta Google.</li>
+        <li>Se aparecer, aceite os termos de uso.</li>
+        <li>Clique em <b>Create API key</b> (<i>Criar chave de API</i>). Se ele pedir um projeto, escolha o que já aparece ou crie um novo com qualquer nome.</li>
+        <li>Copie a chave gerada (começa com <code>AIza</code>) e cole no campo acima.</li>
+      </ol>
+      <p>O plano gratuito não pede cartão de crédito e sobra cota para criar contadores. No plano gratuito, o Google pode usar o que é enviado para melhorar os produtos dele; aqui vão só o título e o nome de quem criou.</p>
+    </details>
+    <p class="form-error" id="createError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-glass" type="button" data-close>Cancelar</button>
+      <button class="btn btn-green" type="submit" id="createSubmit">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="label">Criar</span>
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Desbloquear -->
+<dialog class="glass dialog dialog-small" id="unlockDialog" aria-labelledby="unlockTitle">
+  <form id="unlockForm" novalidate>
+    <div class="lock-orb" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h2 id="unlockTitle">Senha do contador</h2>
+    <p class="unlock-name" id="unlockName"></p>
+    <label class="field">
+      <span class="sr-only">Senha</span>
+      <input id="uPassword" type="password" required autocomplete="current-password" placeholder="Digite a senha">
+    </label>
+    <p class="form-error" id="unlockError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-glass" type="button" data-close>Cancelar</button>
+      <button class="btn btn-aqua" type="submit" id="unlockSubmit">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="label">Desbloquear</span>
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmar exclusão -->
+<dialog class="glass dialog dialog-small" id="deleteDialog" aria-labelledby="deleteTitle">
+  <form method="dialog" id="deleteForm">
+    <h2 id="deleteTitle">Apagar contador?</h2>
+    <p class="unlock-name" id="deleteName"></p>
+    <p class="muted">Isso libera uma vaga, mas a contagem se perde para sempre.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-glass" value="cancel" type="submit">Manter</button>
+      <button class="btn btn-red" value="confirm" type="submit">Apagar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<template id="cardTpl">
+  <article class="card glass">
+    <div class="card-top">
+      <h2 class="card-title"></h2>
+      <div class="card-tools">
+        <button class="icon-btn delete-btn" type="button" title="Apagar contador" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>
+        </button>
+        <button class="icon-btn lock-btn" type="button">
+          <svg class="ic-locked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <svg class="ic-unlocked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <button class="round-btn minus" type="button" aria-label="Diminuir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+      </button>
+      <output class="count">0</output>
+      <button class="round-btn plus" type="button" aria-label="Aumentar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+      </button>
+    </div>
+    <div class="card-foot">
+      <span class="updated"></span>
+      <span class="creator glass-pill"></span>
+    </div>
+  </article>
+</template>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>

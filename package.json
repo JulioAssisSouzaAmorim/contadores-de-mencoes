@@ -1,0 +1,21 @@
+{
+  "name": "contadores-de-mencoes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contadores públicos de menções, no estilo Frutiger Aero.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply contadores --local",
+    "db:remote": "wrangler d1 migrations apply contadores --remote",
+    "test": "node --test tests/api.test.mjs",
+    "deploy": "wrangler d1 migrations apply contadores --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  }
+}
