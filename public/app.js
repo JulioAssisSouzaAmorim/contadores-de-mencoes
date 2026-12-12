@@ -46,6 +46,36 @@ async function api(path, { method = 'GET', body, token } = {}) {
 
 // ---------- renderização ----------
 
+// Emojis viram imagens do Twemoji: o Windows 10 não tem os emojis mais novos e mostra quadradinhos.
+const EMOJI_RE = /\p{RI}\p{RI}|[#*0-9]️?⃣|\p{Extended_Pictographic}(?:️|\p{EMod})?(?:‍\p{Extended_Pictographic}(?:️|\p{EMod})?)*/gu;
+const TWEMOJI = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/';
+
+function emojiFile(e) {
+  const cps = [...(e.includes('‍') ? e : e.replace(/️/g, ''))].map((ch) => ch.codePointAt(0).toString(16));
+  return `${TWEMOJI}${cps.join('-')}.svg`;
+}
+
+function setRichText(el, text) {
+  el.dataset.raw = text;
+  el.replaceChildren();
+  let last = 0;
+  for (const m of text.matchAll(EMOJI_RE)) {
+    const e = m[0];
+    // Símbolos antigos sem seletor de emoji (©, ®, ™, ↔...) ficam como texto.
+    if ([...e].length === 1 && e.codePointAt(0) < 0x2190) continue;
+    el.append(text.slice(last, m.index));
+    const img = document.createElement('img');
+    img.className = 'emoji';
+    img.alt = e;
+    img.draggable = false;
+    img.src = emojiFile(e);
+    img.addEventListener('error', () => img.replaceWith(e), { once: true });
+    el.append(img);
+    last = m.index + e.length;
+  }
+  el.append(text.slice(last));
+}
+
 function titleClass(title) {
   if (title.length > 90) return 'long';
   if (title.length > 40) return 'mid';
@@ -85,12 +115,12 @@ function buildCard(c) {
 
 function updateCard(node, c) {
   const title = node.querySelector('.card-title');
-  if (title.textContent !== c.title) {
-    title.textContent = c.title;
+  if (title.dataset.raw !== c.title) {
+    setRichText(title, c.title);
     title.className = `card-title ${titleClass(c.title)}`;
   }
   const creator = node.querySelector('.creator');
-  creator.textContent = c.creator;
+  if (creator.dataset.raw !== c.creator) setRichText(creator, c.creator);
   creator.title = `Criado por ${c.creator}`;
 
   const out = node.querySelector('.count');
@@ -306,7 +336,7 @@ function askUnlock(id, then) {
   if (!c) return;
   unlockTarget = id;
   afterUnlock = then || null;
-  $('unlockName').textContent = c.title;
+  setRichText($('unlockName'), c.title);
   $('uPassword').value = '';
   showError($('unlockError'));
   openDialog($('unlockDialog'));
@@ -342,7 +372,7 @@ function askDelete(id) {
   const c = state.counters.find((x) => x.id === id);
   if (!c) return;
   deleteTarget = id;
-  $('deleteName').textContent = c.title;
+  setRichText($('deleteName'), c.title);
   $('dPassword').value = '';
   showError($('deleteError'));
   openDialog($('deleteDialog'));

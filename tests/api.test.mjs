@@ -61,7 +61,7 @@ before(async () => {
   worker = spawn(
     'npx',
     ['wrangler', 'dev', '--port', String(WORKER_PORT), '--ip', '127.0.0.1', '--persist-to', persistDir,
-     '--var', `GEMINI_API_BASE:http://127.0.0.1:${MOCK_PORT}`, '--show-interactive-dev-session=false'],
+     '--var', `GEMINI_API_BASE:http://127.0.0.1:${MOCK_PORT}`, 'ADMIN_PASSWORD:chave-admin', '--show-interactive-dev-session=false'],
     { shell: true, stdio: 'ignore' }
   );
   await waitForWorker();
@@ -241,6 +241,23 @@ test('apagar exige a senha (token não basta) e libera a vaga', async () => {
   assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'segredo' }, headers })).status, 200);
   assert.equal((await call('/api/counters')).data.counters.length, 0);
   assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'segredo' }, headers })).status, 404);
+});
+
+test('senha de admin apaga qualquer contador; emoji composto sobrevive', async () => {
+  const r = await create({ title: 'Família 👨‍👩‍👧 e 🫵🏻', password: 'outra-senha' });
+  assert.equal(r.status, 201);
+  assert.equal(r.data.counter.title, 'Família 👨‍👩‍👧 e 🫵🏻');
+  const id = r.data.counter.id;
+  const headers = { 'CF-Connecting-IP': '10.0.0.8' };
+  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'chave-errada' }, headers })).status, 401);
+  const ok = await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'chave-admin' }, headers });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.admin, true);
+  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'chave-admin' }, headers })).status, 404);
+  // A senha de admin só apaga: não destrava a edição.
+  const r2 = await create({ password: 'mais-uma' });
+  assert.equal((await call(`/api/counters/${r2.data.counter.id}/unlock`, { method: 'POST', body: { password: 'chave-admin' }, headers })).status, 401);
+  await call(`/api/counters/${r2.data.counter.id}`, { method: 'DELETE', body: { password: 'chave-admin' }, headers });
 });
 
 test('rotas desconhecidas', async () => {

@@ -468,3 +468,6 @@ body.locked { overflow: hidden; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .bubbles { display: none; }
 }
+
+/* Emojis do Twemoji, no tamanho do texto ao redor. */
+img.emoji { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .06em; vertical-align: -.2em; }
