@@ -72,6 +72,25 @@ body {
   100% { transform: translate(0, -125vh); }
 }
 
+/* Peixe-palhaço que aparece de vez em quando dentro de uma bolha. */
+.bubbles .fish-bubble {
+  width: 96px; height: 96px; opacity: 1; overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, rgba(160, 225, 255, .35), rgba(120, 200, 255, .18));
+  animation-iteration-count: 1;
+}
+.fish-bubble::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0 8%, rgba(255,255,255,.25) 16%, rgba(255,255,255,0) 40%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 58%, rgba(255,255,255,.6) 70%, rgba(170,230,255,.45) 100%);
+}
+.fish-bubble svg { position: absolute; left: 9%; top: 22%; width: 82%; animation: swim 2.4s ease-in-out infinite; }
+.fish-bubble.left svg { transform: scaleX(-1); animation-name: swim-left; }
+.fish-bubble .tail { transform-origin: 22px 30px; animation: wag .45s ease-in-out infinite alternate; }
+@keyframes swim { 50% { translate: 4px -4px; rotate: -4deg; } }
+@keyframes swim-left { 50% { translate: -4px -4px; rotate: 4deg; } }
+@keyframes wag { from { transform: scaleX(1) skewY(-6deg); } to { transform: scaleX(.8) skewY(6deg); } }
+
 /* ---------- vidro & brilho ---------- */
 
 .glass {
@@ -220,16 +239,18 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24
 .card.unlocked .lock-btn .ic-unlocked { display: block; }
 .delete-btn:hover { color: #c43a28; }
 
-.card-body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.card-body { container-type: inline-size; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
 
 .count {
   flex: 1; text-align: center;
-  font-size: clamp(3rem, 6vw, 4.2rem); font-weight: 300; line-height: 1;
+  /* Encolhe conforme a quantidade de caracteres (--len, posto pelo app.js) para caber numa linha só. */
+  min-width: 0; white-space: nowrap;
+  font-size: min(clamp(3rem, 6vw, 4.2rem), calc((100cqi - 122px) / (var(--len, 1) * .5)));
+  font-weight: 300; line-height: 1;
   font-variant-numeric: tabular-nums; letter-spacing: -.03em;
   background: linear-gradient(180deg, #2a9df4 0%, #0a4f96 60%, #063a74 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 6px 10px rgba(0, 60, 130, .25));
-  overflow-wrap: anywhere;
 }
 .count.bump { animation: bump .35s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes bump { 40% { transform: scale(1.16); } }

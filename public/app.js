@@ -128,6 +128,7 @@ function updateCard(node, c) {
   if (out.textContent !== shown) {
     const had = out.textContent !== '';
     out.textContent = shown;
+    out.style.setProperty('--len', shown.length);
     if (had) { out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump'); }
   }
   out.setAttribute('aria-label', `${c.count} menções`);
@@ -428,5 +429,47 @@ function makeBubbles() {
 }
 
 makeBubbles();
+
+// De vez em quando (a cada 2 a 5 minutos), uma bolha sobe com um peixe-palhaço dentro.
+const FISH_SVG = `<svg viewBox="0 0 100 60" aria-hidden="true">
+  <defs>
+    <linearGradient id="fishBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb04a"/><stop offset=".55" stop-color="#ff7417"/><stop offset="1" stop-color="#e2520a"/></linearGradient>
+    <clipPath id="fishClip"><ellipse cx="52" cy="30" rx="31" ry="17"/></clipPath>
+  </defs>
+  <g class="tail"><path d="M24 30 L5 14 Q10 30 5 46 Z" fill="url(#fishBody)" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M8 18 Q12 30 8 42" fill="none" stroke="#1d1d1d" stroke-width="2.4"/></g>
+  <path d="M40 15 Q50 1 66 14" fill="url(#fishBody)" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M42 45 Q50 56 60 46" fill="url(#fishBody)" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="52" cy="30" rx="31" ry="17" fill="url(#fishBody)"/>
+  <g clip-path="url(#fishClip)" stroke="#1d1d1d" stroke-width="2" fill="#fff">
+    <path d="M64 10 Q58 30 64 50 L72 50 Q66 30 72 10 Z"/>
+    <path d="M44 10 Q50 30 44 50 L53 50 Q59 30 53 10 Z"/>
+    <path d="M24 10 Q29 30 24 50 L31 50 Q35 30 31 10 Z"/>
+  </g>
+  <ellipse cx="52" cy="30" rx="31" ry="17" fill="none" stroke="#1d1d1d" stroke-width="2"/>
+  <path d="M58 37 Q64 42 70 36" fill="#ff9636" stroke="#1d1d1d" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="74" cy="25" r="4.6" fill="#fff" stroke="#1d1d1d" stroke-width="1.4"/>
+  <circle cx="75.4" cy="25" r="2.6" fill="#111"/><circle cx="76.2" cy="24" r=".9" fill="#fff"/>
+  <path d="M81 31 Q83 33 81.5 34.5" fill="none" stroke="#1d1d1d" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="60" cy="20" rx="14" ry="4" fill="#fff" opacity=".28"/>
+</svg>`;
+
+function releaseFish() {
+  if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = document.createElement('span');
+  b.className = `fish-bubble${Math.random() < 0.5 ? ' left' : ''}`;
+  b.innerHTML = FISH_SVG;
+  b.style.left = `${8 + Math.random() * 80}%`;
+  b.style.animationDuration = `${26 + Math.random() * 10}s`;
+  b.style.setProperty('--sway', `${(Math.random() - 0.5) * 160}px`);
+  b.addEventListener('animationend', (e) => { if (e.target === b) b.remove(); });
+  $('bubbles').append(b);
+}
+
+function scheduleFish() {
+  setTimeout(() => { releaseFish(); scheduleFish(); }, (120 + Math.random() * 180) * 1000);
+}
+setTimeout(releaseFish, (25 + Math.random() * 35) * 1000); // o primeiro aparece logo, para alguém ver
+scheduleFish();
+window.__fish = releaseFish;
 refresh().then(schedulePoll);
 setInterval(() => render(), 30000); // atualiza os "há X minutos"
