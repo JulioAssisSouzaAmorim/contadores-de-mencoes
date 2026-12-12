@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative;
+    font-family: "Segoe UI", Arial, sans-serif; color: #0b3556;
+    background: linear-gradient(180deg, #eaf8ff 0%, #bfe8fc 25%, #8fd3f7 60%, #3a9ee0 100%); }
+  .sun { position: absolute; top: -380px; left: -260px; width: 1000px; height: 1000px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,240,.5) 20%, rgba(255,255,255,0) 60%); }
+  .aurora { position: absolute; inset: -80px -100px auto -100px; height: 420px; filter: blur(12px);
+    background: radial-gradient(ellipse 40% 35% at 78% 35%, rgba(120,255,214,.45), transparent 70%); }
+  svg.hills { position: absolute; left: 0; bottom: 0; width: 1200px; height: 210px; }
+  .bubble { position: absolute; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0 8%, rgba(255,255,255,.25) 16%, rgba(255,255,255,0) 40%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 58%, rgba(255,255,255,.6) 70%, rgba(170,230,255,.4) 100%);
+    box-shadow: inset -4px -6px 14px rgba(110,200,255,.35); }
+  .brand { position: absolute; left: 72px; top: 70px; display: flex; align-items: center; gap: 26px; }
+  .orb { position: relative; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 120%, #b6ff7a 0%, #3cc4ff 45%, #0a72d1 100%);
+    border: 2px solid rgba(0,80,160,.45);
+    box-shadow: 0 20px 40px -14px rgba(0,70,140,.85), inset 0 -10px 20px rgba(0,60,140,.35); }
+  .orb::before { content: ""; position: absolute; top: 5px; left: 18px; right: 18px; height: 45%; border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+  .orb span { position: relative; color: #fff; font-weight: 700; font-size: 66px; text-shadow: 0 3px 4px rgba(0,50,110,.6); }
+  h1 { font-size: 72px; font-weight: 600; color: #0a4a80; letter-spacing: -1px;
+    text-shadow: 0 2px 0 rgba(255,255,255,.9), 0 0 30px rgba(255,255,255,.8); }
+  .tag { margin-top: 6px; font-size: 30px; color: #2f5f82; }
+  .cards { position: absolute; left: 72px; top: 280px; display: flex; gap: 28px; }
+  .card { position: relative; width: 330px; height: 200px; padding: 22px 24px; border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.3) 100%);
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: 0 24px 50px -22px rgba(8,60,110,.6), inset 0 2px 0 rgba(255,255,255,.95);
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .card h2 { font-size: 25px; font-weight: 600; line-height: 1.2; color: #0a3f6c; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  .btn { position: relative; width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
+    background: linear-gradient(180deg, #9fe6ff, #2b9ff0 60%, #0b6cc0); border: 1px solid #0b6cc0;
+    box-shadow: 0 8px 16px -6px rgba(0,60,130,.75); color: #fff; display: grid; place-items: center; font-size: 34px; font-weight: 700; }
+  .btn.plus { background: linear-gradient(180deg, #d2fb8c, #55c63e 60%, #2a8f25); border-color: #2a8f25; }
+  .btn::before { content: ""; position: absolute; top: 2px; left: 9px; right: 9px; height: 46%; border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.1)); }
+  .btn span { position: relative; line-height: 1; transform: translateY(-2px); text-shadow: 0 1px 2px rgba(0,40,90,.5); }
+  .n { font-size: 78px; font-weight: 300; line-height: 1;
+    background: linear-gradient(180deg, #2a9df4 0%, #0a4f96 60%, #063a74 100%); -webkit-background-clip: text; color: transparent; }
+</style></head>
+<body>
+  <div class="sun"></div><div class="aurora"></div>
+  <div class="bubble" style="left:1040px;top:60px;width:90px;height:90px"></div>
+  <div class="bubble" style="left:960px;top:200px;width:40px;height:40px"></div>
+  <div class="bubble" style="left:1110px;top:250px;width:56px;height:56px"></div>
+  <div class="bubble" style="left:820px;top:40px;width:30px;height:30px"></div>
+  <div class="bubble" style="left:30px;top:520px;width:46px;height:46px"></div>
+  <svg class="hills" viewBox="0 0 1200 210" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ec7a"/><stop offset="1" stop-color="#4caf37"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdc52"/><stop offset="1" stop-color="#2e9a2c"/></linearGradient>
+    </defs>
+    <path d="M0 110 C 200 50 380 70 560 105 S 900 160 1200 80 V210 H0Z" fill="url(#h1)"/>
+    <path d="M0 165 C 260 115 480 130 700 160 S 1050 180 1200 145 V210 H0Z" fill="url(#h2)"/>
+  </svg>
+  <div class="brand">
+    <div class="orb"><span>@</span></div>
+    <div><h1>Contadores de Menções</h1><p class="tag">Qualquer um vê. Só quem tem a senha conta.</p></div>
+  </div>
+  <div class="cards">
+    <div class="card"><h2>Vezes que o Pedro falou de cripto no almoço</h2>
+      <div class="row"><div class="btn"><span>−</span></div><div class="n">42</div><div class="btn plus"><span>+</span></div></div></div>
+    <div class="card"><h2>“Isso podia ser um e&#8209;mail”</h2>
+      <div class="row"><div class="btn"><span>−</span></div><div class="n">17</div><div class="btn plus"><span>+</span></div></div></div>
+    <div class="card"><h2>Bugs em produção na sexta</h2>
+      <div class="row"><div class="btn"><span>−</span></div><div class="n">8</div><div class="btn plus"><span>+</span></div></div></div>
+  </div>
+</body></html>
