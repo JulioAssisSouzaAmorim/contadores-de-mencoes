@@ -25,13 +25,13 @@
   h1 { font-size: 72px; font-weight: 600; color: #0a4a80; letter-spacing: -1px;
     text-shadow: 0 2px 0 rgba(255,255,255,.9), 0 0 30px rgba(255,255,255,.8); }
   .tag { margin-top: 6px; font-size: 30px; color: #2f5f82; }
-  .cards { position: absolute; left: 72px; top: 280px; display: flex; gap: 28px; }
-  .card { position: relative; width: 330px; height: 200px; padding: 22px 24px; border-radius: 28px;
+  .cards { position: absolute; left: 72px; top: 262px; display: flex; gap: 28px; }
+  .card { position: relative; width: 514px; height: 268px; padding: 22px 24px; border-radius: 28px;
     background: linear-gradient(160deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.3) 100%);
     border: 2px solid rgba(255,255,255,.9);
     box-shadow: 0 24px 50px -22px rgba(8,60,110,.6), inset 0 2px 0 rgba(255,255,255,.95);
     display: flex; flex-direction: column; justify-content: space-between; }
-  .card h2 { font-size: 25px; font-weight: 600; line-height: 1.2; color: #0a3f6c; }
+  .card h2 { font-size: 28px; font-weight: 600; line-height: 1.2; color: #0a3f6c; }
   .row { display: flex; align-items: center; justify-content: space-between; }
   .btn { position: relative; width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
     background: linear-gradient(180deg, #9fe6ff, #2b9ff0 60%, #0b6cc0); border: 1px solid #0b6cc0;
@@ -42,6 +42,14 @@
   .btn span { position: relative; line-height: 1; transform: translateY(-2px); text-shadow: 0 1px 2px rgba(0,40,90,.5); }
   .n { font-size: 78px; font-weight: 300; line-height: 1;
     background: linear-gradient(180deg, #2a9df4 0%, #0a4f96 60%, #063a74 100%); -webkit-background-clip: text; color: transparent; }
+.pill { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.55)); border: 1px solid #fff;
+    box-shadow: 0 3px 8px rgba(8,60,110,.18); color: #2f5f82; font-weight: 600; font-size: 20px; }
+  .pill i { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 20%, #6fd6ff 45%, #1584d6 100%); }
+  .row { padding: 0 6px; }
+  .card h2 { min-height: 101px; }
+  .card { justify-content: flex-start; gap: 6px; }
+  .pill { margin-top: auto; }
 </style></head>
 <body>
   <div class="sun"></div><div class="aurora"></div>
@@ -63,11 +71,11 @@
     <div><h1>Contadores de Menções</h1><p class="tag">Qualquer um vê. Só quem tem a senha conta.</p></div>
   </div>
   <div class="cards">
-    <div class="card"><h2>Vezes que o Pedro falou de cripto no almoço</h2>
-      <div class="row"><div class="btn"><span>−</span></div><div class="n">42</div><div class="btn plus"><span>+</span></div></div></div>
-    <div class="card"><h2>“Isso podia ser um e&#8209;mail”</h2>
-      <div class="row"><div class="btn"><span>−</span></div><div class="n">17</div><div class="btn plus"><span>+</span></div></div></div>
-    <div class="card"><h2>Bugs em produção na sexta</h2>
-      <div class="row"><div class="btn"><span>−</span></div><div class="n">8</div><div class="btn plus"><span>+</span></div></div></div>
+    <div class="card"><h2>Contador de vezes que o Nominalismo foi mencionado na call</h2>
+      <div class="row"><div class="btn"><span>−</span></div><div class="n">2</div><div class="btn plus"><span>+</span></div></div>
+      <div class="pill"><i></i>Gmnd</div></div>
+    <div class="card"><h2>Contador de menções ao Behaviorismo na call</h2>
+      <div class="row"><div class="btn"><span>−</span></div><div class="n">1</div><div class="btn plus"><span>+</span></div></div>
+      <div class="pill"><i></i>Gmnd</div></div>
   </div>
 </body></html>
