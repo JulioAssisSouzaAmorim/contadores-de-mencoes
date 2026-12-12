@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "contadores",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5e39a8a5-5320-4c77-8fe4-943b0ce738e4",
       "migrations_dir": "migrations"
     }
   ],
