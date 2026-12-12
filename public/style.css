@@ -340,7 +340,96 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24
   position: relative;
 }
 .lock-orb::before { content: ""; position: absolute; top: 3px; left: 10px; right: 10px; height: 45%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+.lock-orb.danger { background: radial-gradient(circle at 50% 120%, #ffd1a0 0%, #f0705a 50%, #b32e22 100%); }
 .lock-orb svg { position: relative; width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 1px rgba(0,40,90,.5)); }
+
+/* ---------- rádio (mini-player) ---------- */
+
+.radio {
+  position: fixed; left: 16px; bottom: 16px; z-index: 40;
+  display: flex; align-items: center; gap: 10px;
+  width: 330px; max-width: calc(100vw - 32px); padding: 8px;
+  border-radius: 18px;
+  transition: width .3s ease;
+}
+.radio-player {
+  flex: none; width: 112px; height: 63px; border-radius: 10px; overflow: hidden;
+  background: rgba(10, 60, 110, .35); border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 6px 14px -8px rgba(0, 50, 110, .8);
+  transition: width .3s ease, height .3s ease;
+}
+.radio-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.radio-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.radio-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.radio-text strong { font-size: .9rem; color: #0a4a80; }
+.radio-text span { font-size: .75rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio.playing .radio-text span { color: #2a8f25; font-weight: 600; }
+.radio-credit { display: none; font-size: .75rem; color: #0a6fc0; }
+.radio-ctl { display: flex; align-items: center; gap: 8px; }
+
+.radio.expanded { flex-direction: column; align-items: stretch; width: 372px; }
+.radio.expanded .radio-player { width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 200px; }
+.radio.expanded .radio-credit { display: inline; }
+
+.music-btn {
+  position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(0, 80, 160, .45); color: #fff;
+  background: radial-gradient(circle at 50% 120%, #b6ff7a 0%, #3cc4ff 45%, #0a72d1 100%);
+  box-shadow: 0 4px 10px -4px rgba(0, 70, 140, .8), inset 0 -3px 6px rgba(0, 60, 140, .35);
+  transition: filter .2s, transform .12s;
+}
+.music-btn::before { content: ""; position: absolute; top: 2px; left: 6px; right: 6px; height: 45%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+.music-btn svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0,40,90,.5)); }
+.music-btn .ic-play { fill: currentColor; stroke-width: 1.5; }
+.music-btn:active { transform: scale(.92); }
+.music-btn .ic-play, .music-btn[aria-pressed="false"] .ic-pause { display: none; }
+.music-btn[aria-pressed="false"] .ic-play { display: block; }
+.radio.playing .music-btn { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(140, 225, 255, .45), 0 0 16px rgba(120, 220, 255, .8), inset 0 -3px 6px rgba(0,60,140,.35); } }
+.music-vol { flex: 1; min-width: 50px; accent-color: #1b8fe0; cursor: pointer; }
+.radio-size { width: 30px; height: 30px; }
+.radio-size svg { width: 14px; height: 14px; }
+.radio-size .ic-shrink, .radio.expanded .radio-size .ic-expand { display: none; }
+.radio.expanded .radio-size .ic-shrink { display: block; }
+
+main { padding-bottom: 110px; }
+
+/* ---------- boas-vindas ---------- */
+
+body.locked { overflow: hidden; }
+.welcome {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 18px; overflow: auto;
+  background: radial-gradient(circle at 50% 35%, rgba(225, 247, 255, .55), rgba(20, 100, 170, .45));
+  backdrop-filter: blur(9px) saturate(140%); -webkit-backdrop-filter: blur(9px) saturate(140%);
+  transition: opacity .45s ease;
+}
+.welcome.leaving { opacity: 0; pointer-events: none; }
+.welcome.leaving .welcome-card { transform: scale(1.06); }
+.welcome-card {
+  width: min(540px, 100%); padding: 30px 30px 24px; text-align: center;
+  background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(225,245,255,.78));
+  animation: pop-in .6s cubic-bezier(.2, 1.4, .4, 1) both;
+  transition: transform .45s ease;
+}
+.welcome-orb {
+  position: relative; width: 86px; height: 86px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 120%, #b6ff7a 0%, #3cc4ff 45%, #0a72d1 100%);
+  border: 1px solid rgba(0, 80, 160, .45);
+  box-shadow: 0 16px 30px -10px rgba(0, 70, 140, .8), inset 0 -8px 16px rgba(0, 60, 140, .35);
+  animation: float 5s ease-in-out infinite;
+}
+.welcome-orb::before { content: ""; position: absolute; top: 4px; left: 13px; right: 13px; height: 45%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+.welcome-orb span { position: relative; color: #fff; font-weight: 700; font-size: 2.5rem; text-shadow: 0 2px 3px rgba(0, 50, 110, .6); }
+.welcome h2 { margin: 0 0 10px; font-size: clamp(1.35rem, 4vw, 1.75rem); font-weight: 600; color: #0a4a80; }
+.welcome-lead { margin: 0 0 14px; color: var(--ink); line-height: 1.5; }
+.welcome-list { margin: 0 auto 20px; padding: 0; list-style: none; display: grid; gap: 6px; max-width: 400px; text-align: left; font-size: .9rem; color: var(--ink-soft); }
+.welcome-list li { display: flex; gap: 8px; align-items: baseline; }
+.welcome-list li::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; transform: translateY(1px); background: radial-gradient(circle at 35% 30%, #fff 0 20%, #6fd6ff 45%, #1584d6 100%); }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.btn-big { min-height: 50px; padding: 12px 30px; font-size: 1.08rem; }
+.welcome-joke { margin: 16px 0 0; font-size: .9rem; color: #9c4a14; font-weight: 600; }
+.shake { animation: shake .4s ease; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 
 /* ---------- toasts ---------- */
 
@@ -367,6 +456,8 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24
   .orb { width: 48px; height: 48px; }
   .tagline { font-size: .85rem; }
   .grid { gap: 16px; }
+  .radio { left: 10px; bottom: 10px; max-width: calc(100vw - 20px); }
+  .toasts { top: 14px; bottom: auto; right: 14px; left: 14px; max-width: none; }
   .card { min-height: 0; }
   .round-btn { width: 50px; height: 50px; }
 }

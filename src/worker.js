@@ -105,7 +105,13 @@ async function createCounter(request, env) {
 
 async function unlockCounter(request, env, id) {
   const body = await readJson(request);
-  const password = typeof body.password === 'string' ? body.password : '';
+  const row = await checkPassword(request, env, id, body.password);
+  return json({ token: row.edit_token });
+}
+
+// Confere a senha de um contador, com limite de tentativas erradas por IP + contador.
+async function checkPassword(request, env, id, rawPassword) {
+  const password = typeof rawPassword === 'string' ? rawPassword : '';
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const key = `${ip}:${id}`;
   const now = Date.now();
@@ -117,6 +123,7 @@ async function unlockCounter(request, env, id) {
 
   const row = await env.DB.prepare('SELECT pw_salt, pw_hash, edit_token FROM counters WHERE id = ?').bind(id).first();
   if (!row) throw new HttpError(404, 'Contador não encontrado.');
+  if (!password) throw new HttpError(400, 'Digite a senha do contador.');
 
   const hash = await hashPassword(password, row.pw_salt);
   if (!safeEqual(hash, row.pw_hash)) {
@@ -133,7 +140,7 @@ async function unlockCounter(request, env, id) {
   }
 
   if (attempt) await env.DB.prepare('DELETE FROM unlock_attempts WHERE key = ?').bind(key).run();
-  return json({ token: row.edit_token });
+  return row;
 }
 
 async function verifyToken(request, env, id) {
@@ -157,10 +164,11 @@ async function incrementCounter(request, env, id) {
   return json({ count: row.count, updatedAt: row.updated_at });
 }
 
+// Apagar sempre pede a senha, mesmo em navegador já desbloqueado.
 async function deleteCounter(request, env, id) {
-  const token = bearer(request);
-  const res = await env.DB.prepare('DELETE FROM counters WHERE id = ? AND edit_token = ?').bind(id, token).run();
-  if (!res.meta.changes) await rejectToken(env, id);
+  const body = await readJson(request);
+  await checkPassword(request, env, id, body.password);
+  await env.DB.prepare('DELETE FROM counters WHERE id = ?').bind(id).run();
   return json({ deleted: true });
 }
 

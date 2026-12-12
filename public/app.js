@@ -102,12 +102,11 @@ function updateCard(node, c) {
   }
   out.setAttribute('aria-label', `${c.count} menções`);
 
-  node.querySelector('.updated').textContent = c.count ? relTime(c.updatedAt) : 'novinho';
+  node.querySelector('.updated').textContent = c.count ? relTime(c.updatedAt) : `criado ${relTime(c.createdAt)}`;
   node.querySelector('.updated').title = `Última mudança: ${new Date(c.updatedAt).toLocaleString('pt-BR')}`;
 
   const unlocked = Boolean(state.tokens[c.id]);
   node.classList.toggle('unlocked', unlocked);
-  node.querySelector('.delete-btn').hidden = !unlocked;
   const lockBtn = node.querySelector('.lock-btn');
   lockBtn.title = unlocked ? 'Desbloqueado neste navegador (clique para bloquear)' : 'Digite a senha para editar';
   lockBtn.setAttribute('aria-label', lockBtn.title);
@@ -317,29 +316,37 @@ $('unlockForm').addEventListener('submit', async (e) => {
 });
 $('unlockDialog').addEventListener('close', () => { afterUnlock = null; });
 
-// Apagar
+// Apagar (sempre pede a senha)
 let deleteTarget = null;
 function askDelete(id) {
   const c = state.counters.find((x) => x.id === id);
   if (!c) return;
   deleteTarget = id;
   $('deleteName').textContent = c.title;
+  $('dPassword').value = '';
+  showError($('deleteError'));
   openDialog($('deleteDialog'));
+  $('dPassword').focus();
 }
-$('deleteDialog').addEventListener('close', async () => {
-  if ($('deleteDialog').returnValue !== 'confirm' || !deleteTarget) return;
+$('deleteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const password = $('dPassword').value;
+  if (!password) return showError($('deleteError'), 'Digite a senha do contador.');
   const id = deleteTarget;
-  deleteTarget = null;
+  const btn = $('deleteSubmit');
+  setLoading(btn, true);
   try {
-    await api(`counters/${id}`, { method: 'DELETE', token: state.tokens[id] });
+    await api(`counters/${id}`, { method: 'DELETE', body: { password } });
     setToken(id, null);
     state.counters = state.counters.filter((c) => c.id !== id);
     render();
+    $('deleteDialog').close();
     toast('Contador apagado.', 'ok');
   } catch (ex) {
-    if (ex.status === 401) setToken(id, null);
-    toast(ex.message, 'err');
-    refresh();
+    if (ex.status === 404) { $('deleteDialog').close(); toast('Esse contador já tinha sido apagado.', 'warn'); refresh(); }
+    else { showError($('deleteError'), ex.message); $('dPassword').select(); }
+  } finally {
+    setLoading(btn, false);
   }
 });
 

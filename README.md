@@ -1,7 +1,7 @@
 # Contadores de Menções
 
 Contadores públicos no estilo Frutiger Aero. Qualquer um vê; só quem tem a senha de um contador pode aumentar,
-diminuir ou apagar. Cabem até 16 contadores ao mesmo tempo.
+diminuir ou apagar (apagar sempre pede a senha de novo). Cabem até 16 contadores ao mesmo tempo.
 
 - **Criar** não exige senha de ninguém, mas exige uma chave de API do Gemini: o Gemini confere o título e o nome de
   quem criou e, se houver algo realmente escabroso, troca por uma versão mais leve. A chave fica salva só no navegador
@@ -10,6 +10,9 @@ diminuir ou apagar. Cabem até 16 contadores ao mesmo tempo.
 - **Senha**: ao digitar a senha uma vez, o navegador lembra (token no `localStorage`). As senhas são guardadas com
   PBKDF2 + sal; tentativas erradas demais bloqueiam o IP por 10 minutos.
 - **Tempo real**: a página atualiza sozinha a cada 5 segundos.
+- **Rádio Aero**: uma tela de boas-vindas pede um clique (navegadores só liberam som depois de uma interação) e então
+  toca, em volume baixo e num mini-player, a playlist [wake up! it's 2000s again](https://www.youtube.com/watch?v=Cz2YCRmDOFk)
+  do canal nostalgate, pelo player oficial do YouTube.
 
 ## Stack
 

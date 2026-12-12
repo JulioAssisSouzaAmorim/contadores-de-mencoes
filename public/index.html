@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="locked">
 <div class="scenery" aria-hidden="true">
   <div class="sun"></div>
   <div class="aurora"></div>
@@ -53,6 +53,7 @@
     <button class="btn btn-aqua" type="button" data-open-create>Criar contador</button>
   </div>
   <p class="status" id="status" hidden></p>
+
 </main>
 
 <footer class="foot">
@@ -78,7 +79,7 @@
     </label>
     <label class="field">
       <span>Chave de API do Gemini</span>
-      <input name="geminiKey" id="fKey" type="password" required autocomplete="off" spellcheck="false" placeholder="AIza…">
+      <input name="geminiKey" id="fKey" type="password" required autocomplete="off" spellcheck="false" placeholder="Cole aqui sua chave">
       <small class="hint">Fica salva só neste navegador. O Gemini usa a chave para conferir se o título não é escabroso; ela não é guardada no servidor.</small>
     </label>
     <details class="tutorial">
@@ -87,7 +88,7 @@
         <li>Abra o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> e entre com qualquer conta Google.</li>
         <li>Se aparecer, aceite os termos de uso.</li>
         <li>Clique em <b>Create API key</b> (<i>Criar chave de API</i>). Se ele pedir um projeto, escolha o que já aparece ou crie um novo com qualquer nome.</li>
-        <li>Copie a chave gerada (começa com <code>AIza</code>) e cole no campo acima.</li>
+        <li>Copie a chave gerada (uma sequência longa que costuma começar com <code>AIza</code> ou <code>AQ.</code>) e cole no campo acima.</li>
       </ol>
       <p>O plano gratuito não pede cartão de crédito e sobra cota para criar contadores. No plano gratuito, o Google pode usar o que é enviado para melhorar os produtos dele; aqui vão só o título e o nome de quem criou.</p>
     </details>
@@ -127,16 +128,68 @@
 
 <!-- Confirmar exclusão -->
 <dialog class="glass dialog dialog-small" id="deleteDialog" aria-labelledby="deleteTitle">
-  <form method="dialog" id="deleteForm">
+  <form id="deleteForm" novalidate>
+    <div class="lock-orb danger" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>
+    </div>
     <h2 id="deleteTitle">Apagar contador?</h2>
     <p class="unlock-name" id="deleteName"></p>
-    <p class="muted">Isso libera uma vaga, mas a contagem se perde para sempre.</p>
+    <p class="muted">Isso libera uma vaga, mas a contagem se perde para sempre. Para confirmar, digite a senha do contador.</p>
+    <label class="field">
+      <span class="sr-only">Senha do contador</span>
+      <input id="dPassword" type="password" required autocomplete="current-password" placeholder="Senha do contador">
+    </label>
+    <p class="form-error" id="deleteError" role="alert" hidden></p>
     <div class="dialog-actions">
-      <button class="btn btn-glass" value="cancel" type="submit">Manter</button>
-      <button class="btn btn-red" value="confirm" type="submit">Apagar</button>
+      <button class="btn btn-glass" type="button" data-close>Manter</button>
+      <button class="btn btn-red" type="submit" id="deleteSubmit">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="label">Apagar</span>
+      </button>
     </div>
   </form>
 </dialog>
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-card glass">
+    <div class="welcome-orb" aria-hidden="true"><span>@</span></div>
+    <h2 id="welcomeTitle">Bem-vindo aos Contadores de Menções</h2>
+    <p class="welcome-lead">Atenção: este site contém níveis perigosos de brilho, bolhas e nostalgia de 2008.
+      Recomendamos óculos escuros e um Windows Vista imaginário.</p>
+    <ul class="welcome-list">
+      <li>Os contadores são públicos: qualquer um vê.</li>
+      <li>Só quem tem a senha de um contador pode mexer nele.</li>
+      <li>Tem música tocando baixinho. Dá para pausar no cantinho.</li>
+    </ul>
+    <div class="welcome-actions">
+      <button class="btn btn-green btn-big" id="enterBtn" type="button">Entrar em 2008</button>
+      <button class="btn btn-glass" id="noBtn" type="button">Prefiro o Windows 8</button>
+    </div>
+    <p class="welcome-joke" id="welcomeJoke" role="status" hidden></p>
+  </div>
+</div>
+
+<aside class="radio glass" id="radio" aria-label="Rádio Aero">
+  <div class="radio-player"><div id="ytPlayer"></div></div>
+  <div class="radio-body">
+    <div class="radio-text">
+      <strong>Rádio Aero</strong>
+      <span id="radioStatus">carregando…</span>
+      <a class="radio-credit" href="https://www.youtube.com/watch?v=Cz2YCRmDOFk" target="_blank" rel="noopener">“wake up! it's 2000s again”, por nostalgate</a>
+    </div>
+    <div class="radio-ctl">
+      <button class="music-btn" id="musicBtn" type="button" aria-pressed="true">
+        <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+        <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+      <input class="music-vol" id="musicVol" type="range" min="0" max="100" step="1" value="20" aria-label="Volume da música">
+      <button class="icon-btn radio-size" id="radioSize" type="button" aria-expanded="false">
+        <svg class="ic-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
+        <svg class="ic-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
@@ -145,7 +198,7 @@
     <div class="card-top">
       <h2 class="card-title"></h2>
       <div class="card-tools">
-        <button class="icon-btn delete-btn" type="button" title="Apagar contador" hidden>
+        <button class="icon-btn delete-btn" type="button" title="Apagar contador (pede a senha)" aria-label="Apagar contador">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>
         </button>
         <button class="icon-btn lock-btn" type="button">
@@ -171,5 +224,6 @@
 </template>
 
 <script src="/app.js" type="module"></script>
+<script src="/radio.js" type="module"></script>
 </body>
 </html>

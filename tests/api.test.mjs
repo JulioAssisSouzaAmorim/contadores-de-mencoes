@@ -155,7 +155,7 @@ test('Gemini troca títulos escabrosos', async () => {
   assert.equal(r.data.counter.creator, 'Fulano da Silva');
   assert.equal(r.data.moderation.changed, true);
   assert.equal(r.data.moderation.originalTitle, 'Que PALAVRÃO!');
-  await call(`/api/counters/${r.data.counter.id}`, { method: 'DELETE', token: r.data.token });
+  await call(`/api/counters/${r.data.counter.id}`, { method: 'DELETE', body: { password: 'segredo' } });
 });
 
 test('cai para o próximo modelo quando o primeiro está sobrecarregado', async () => {
@@ -164,7 +164,7 @@ test('cai para o próximo modelo quando o primeiro está sobrecarregado', async 
   assert.equal(r.status, 201);
   const models = geminiCalls.slice(before).map((c) => c.model);
   assert.deepEqual(models, ['gemini-flash-latest', 'gemini-2.5-flash']);
-  await call(`/api/counters/${r.data.counter.id}`, { method: 'DELETE', token: r.data.token });
+  await call(`/api/counters/${r.data.counter.id}`, { method: 'DELETE', body: { password: 'segredo' } });
 });
 
 test('incrementar exige token válido', async () => {
@@ -229,15 +229,18 @@ test('limite de 16 contadores', async () => {
   const over = await create({ title: 'Um a mais' });
   assert.equal(over.status, 409);
   assert.equal((await call('/api/counters')).data.counters.length, 16);
-  for (const m of made) await call(`/api/counters/${m.counter.id}`, { method: 'DELETE', token: m.token });
+  for (const m of made) await call(`/api/counters/${m.counter.id}`, { method: 'DELETE', body: { password: 'segredo' } });
 });
 
-test('apagar exige token e libera a vaga', async () => {
+test('apagar exige a senha (token não basta) e libera a vaga', async () => {
   const id = main.counter.id;
-  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE' })).status, 401);
-  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', token: main.token })).status, 200);
+  const headers = { 'CF-Connecting-IP': '10.0.0.7' };
+  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', token: main.token, body: {}, headers })).status, 400);
+  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'errada' }, headers })).status, 401);
+  assert.equal((await call('/api/counters')).data.counters.length, 1);
+  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'segredo' }, headers })).status, 200);
   assert.equal((await call('/api/counters')).data.counters.length, 0);
-  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', token: main.token })).status, 404);
+  assert.equal((await call(`/api/counters/${id}`, { method: 'DELETE', body: { password: 'segredo' }, headers })).status, 404);
 });
 
 test('rotas desconhecidas', async () => {
